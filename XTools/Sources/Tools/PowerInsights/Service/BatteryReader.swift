@@ -88,14 +88,30 @@ enum BatteryReader {
         }
         info.isPresent = true
 
-        info.cycleCount = props["CycleCount"] as? Int
+        // Some macOS versions (seen on 27.0.1) only keep the mAh figures in the
+        // nested "BatteryData" dictionary. No version check: read the top level
+        // first and fall back to "BatteryData", which works on old and new alike.
+        let batteryData = props["BatteryData"] as? [String: Any]
+        func int(_ key: String) -> Int? {
+            (props[key] as? Int) ?? (batteryData?[key] as? Int)
+        }
+
+        info.cycleCount = int("CycleCount")
 
         // Design capacity, and the current full-charge capacity. Newer Macs use
         // "AppleRawMaxCapacity"/"NominalChargeCapacity"; older ones "MaxCapacity".
-        info.designCapacity = props["DesignCapacity"] as? Int
-        let maxCap = (props["AppleRawMaxCapacity"] as? Int)
-            ?? (props["NominalChargeCapacity"] as? Int)
-            ?? (props["MaxCapacity"] as? Int)
+        // On Apple silicon the top-level "MaxCapacity" is a percentage (100), not
+        // mAh — only trust it when it is clearly a mAh value.
+        info.designCapacity = int("DesignCapacity")
+        let legacyMax = (props["MaxCapacity"] as? Int).flatMap { $0 > 100 ? $0 : nil }
+        // The nested "BatteryData" has no "AppleRawMaxCapacity" but carries the
+        // same number as "FullChargeCapacity". Keep it ahead of
+        // "NominalChargeCapacity" (a larger, uncompensated estimate) so health
+        // stays the same measure as before.
+        let maxCap = int("AppleRawMaxCapacity")
+            ?? int("FullChargeCapacity")
+            ?? int("NominalChargeCapacity")
+            ?? legacyMax
         info.maxCapacity = maxCap
         if let design = info.designCapacity, design > 0, let maxCap, maxCap > 0 {
             info.maxCapacityPercent = Int((Double(maxCap) / Double(design) * 100).rounded())
