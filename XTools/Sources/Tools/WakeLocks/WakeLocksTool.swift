@@ -8,11 +8,7 @@ import SwiftUI
 /// actions, so no app-lifetime background work (no `activate()`).
 final class WakeLocksTool: XToolModule {
 
-    let id = "wake-locks"
-    var title: String { L("tool.wake.title") }
-    let symbol = "cup.and.saucer.fill"
-    let color = Color.orange
-    let group = ToolGroup.liveActivity
+    static let info = ToolInfo(id: "wake-locks", titleKey: "tool.wake.title", symbol: "cup.and.saucer.fill", color: .orange, group: .liveActivity)
 
     private lazy var store = WakeLocksStore()
 

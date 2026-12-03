@@ -16,8 +16,11 @@ final class AppState: ObservableObject {
     /// config; also backs the AI Models settings page.
     let llm: LLMService
 
-    /// All tools, in sidebar order. Each is long-lived (owns its store/services).
-    let tools: [any XToolModule]
+    /// The tools the user has added, created and running, in catalog order.
+    /// A tool that isn't added has no instance at all — nothing of it runs.
+    @Published private(set) var tools: [any XToolModule] = []
+
+    private let selectionStore = ToolSelection(knownIDs: ToolRegistry.all.map(\.info.id))
 
     @Published var selection: SidebarItem {
         didSet {
@@ -36,8 +39,10 @@ final class AppState: ObservableObject {
         self.updateController = updateController
         let llm = LLMService()
         self.llm = llm
-        let tools = ToolRegistry.makeAllTools(llm: llm)
-        self.tools = tools
+        let added = Set(selectionStore.load())
+        let tools = ToolRegistry.all
+            .filter { added.contains($0.info.id) }
+            .map { $0.make(ToolContext(llm: llm)) }
         // Default to the Dashboard overview; a launch override can pre-select a
         // tab (dev/screenshot affordance, inert in normal use). Accept it from
         // either `open … --args --tab <id>` (so screenshots go through `open`,
@@ -53,8 +58,10 @@ final class AppState: ObservableObject {
             self.selection = .dashboard
         }
 
-        // Start each tool's app-lifetime background work.
+        // Start each added tool's app-lifetime background work.
+        self.tools = tools
         tools.forEach { $0.activate() }
+        FileLog("AppState").info("tools added: \(tools.map(\.id).joined(separator: ", "))")
 
         languageObserver = NotificationCenter.default.addObserver(
             forName: .xtoolsLanguageChanged, object: nil, queue: .main
@@ -69,6 +76,33 @@ final class AppState: ObservableObject {
 
     func tool(for id: String) -> (any XToolModule)? {
         tools.first { $0.id == id }
+    }
+
+    func isAdded(_ id: String) -> Bool { tool(for: id) != nil }
+
+    /// Add or remove a tool at runtime (Settings › Tools).
+    ///
+    /// ```
+    /// 如果 添加：创建这个功能的对象 → activate() → 按目录顺序插进侧边栏
+    /// 如果 移除：shutdown() 停掉它所有的后台工作 → 从列表里拿掉，对象随之释放
+    ///           如果 正停在这个功能的页面上：跳回仪表盘
+    /// ```
+    func setAdded(_ id: String, _ added: Bool) {
+        guard let entry = ToolRegistry.entry(for: id), added != isAdded(id) else { return }
+        let order = selectionStore.set(id, enabled: added)
+        if added {
+            let tool = entry.make(ToolContext(llm: llm))
+            var next = tools + [tool]
+            next.sort { (order.firstIndex(of: $0.id) ?? .max) < (order.firstIndex(of: $1.id) ?? .max) }
+            tools = next
+            tool.activate()
+        } else {
+            if selection == .tool(id) { selection = .dashboard }
+            tool(for: id)?.shutdown()
+            tools.removeAll { $0.id == id }
+        }
+        Analytics.trackPreferenceChanged(key: "tool.\(id)", value: String(added))
+        FileLog("AppState").info("tool \(id) \(added ? "added" : "removed")")
     }
 
     /// Tools split into their sidebar blocks, registry order preserved inside

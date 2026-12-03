@@ -1,25 +1,17 @@
 import SwiftUI
 
-/// The Naga tool: remaps the Razer Naga V2 Pro side buttons (wired USB-C) to
-/// user-defined keyboard shortcuts. Self-contained in `Sources/Tools/Naga/`.
+/// The Naga tool: reads and writes the Razer Naga's side-button mappings in the
+/// mouse's own on-board memory, over Razer's HID feature-report protocol (ported
+/// from XTools-Win). Self-contained in `Sources/Tools/Naga/`.
 ///
-/// The numbered side buttons are emitted by the mouse's on-board profile as
-/// *keyboard keystrokes* (often modifier+key combos), not distinct mouse buttons —
-/// so remapping means intercepting those keystrokes (only the ones from the Razer
-/// device) and synthesizing a chosen shortcut instead. The listener runs
-/// app-lifetime (started in `activate()`) so it works with the window closed.
+/// Because the mapping lives in the mouse, the mouse sends the chosen keystroke
+/// by itself — on this Mac, another computer, or with XTools quit. XTools does not
+/// intercept or rewrite any keys, so it never sits in the system's keyboard path.
 final class NagaTool: XToolModule {
 
-    let id = "naga"
-    var title: String { L("tool.naga.title") }
-    let symbol = "square.grid.3x3.fill"
-    let color = Color.green
-    let group = ToolGroup.devices
+    static let info = ToolInfo(id: "naga", titleKey: "tool.naga.title", symbol: "square.grid.3x3.fill", color: .green, group: .devices)
 
-    // NOTE: seize (exclusive HID grab) is denied by macOS for keyboard-type
-    // devices (kIOReturnNotPrivileged), so interception moves to a CGEventTap.
-    // Listen mode keeps the live input monitor working until that lands.
-    let store = NagaStore(backend: SeizeBackend(mode: .listen))
+    let store = NagaStore()
 
     func activate() { store.start() }
     func shutdown() { store.stop() }

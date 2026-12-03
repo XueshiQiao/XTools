@@ -7,11 +7,7 @@ import SwiftUI
 /// Everything lives under `Sources/Tools/Tmux/`.
 final class TmuxTool: XToolModule {
 
-    let id = "tmux"
-    var title: String { L("tool.tmux.title") }
-    let symbol = "terminal"
-    let color = Color.teal
-    let group = ToolGroup.background
+    static let info = ToolInfo(id: "tmux", titleKey: "tool.tmux.title", symbol: "terminal", color: .teal, group: .background)
 
     /// Single store shared by the sidebar page and the hotkey palette.
     private lazy var store = TmuxStore()

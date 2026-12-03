@@ -9,10 +9,7 @@ import SwiftUI
 /// privileged actions, so no app-lifetime background work (no `activate()`).
 final class DNSToolsTool: XToolModule {
 
-    let id = "dns-tools"
-    var title: String { L("tool.dns.title") }
-    let symbol = "network"
-    let color = Color.teal
+    static let info = ToolInfo(id: "dns-tools", titleKey: "tool.dns.title", symbol: "network", color: .teal)
 
     private lazy var store = DNSToolsStore()
 

@@ -8,11 +8,7 @@ import SwiftUI
 /// with nothing plugged in all render through the same code.
 final class DeviceTreeTool: XToolModule {
 
-    let id = "device-tree"
-    var title: String { L("tool.devicetree.title") }
-    let symbol = "point.3.connected.trianglepath.dotted"
-    let color = Color.teal
-    let group = ToolGroup.devices
+    static let info = ToolInfo(id: "device-tree", titleKey: "tool.devicetree.title", symbol: "point.3.connected.trianglepath.dotted", color: .teal, group: .devices)
 
     let store = DeviceTreeStore()
 

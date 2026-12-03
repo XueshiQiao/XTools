@@ -55,15 +55,49 @@
 
 /* ───────────── Naga side buttons ───────────── */
 "tool.naga.title" = "Naga Keys";
-"naga.listening" = "Listening";
-"naga.notlistening" = "Not listening";
-"naga.press.hint" = "Press a side button…";
-"naga.recent" = "Recent presses";
 "naga.clear" = "Clear";
-"naga.mappings" = "Button mappings";
-"naga.recorder.recording" = "Press keys…";
-"naga.recorder.empty" = "Not set";
-"naga.recorder.clear" = "Clear shortcut";
+"naga.mappings" = "Side-button mappings";
+"naga.mappings.hint" = "Mappings are written to the mouse's on-board memory and sent by the mouse itself. XTools intercepts no keys, and the mappings keep working with XTools quit or on another computer.";
+"naga.recorder.recording" = "Press a shortcut… (Esc cancels)";
+"naga.recorder.help" = "Click, then press the shortcut to store on this button";
+"naga.searching" = "Looking for the mouse…";
+"naga.refresh" = "Read the mouse again";
+"naga.hint.supported" = "Supports the Razer Naga V3 Pro over USB or the 2.4G dongle. On-board memory can't be read or written over Bluetooth.";
+"naga.link.wired" = "USB";
+"naga.link.wireless" = "2.4G dongle";
+"naga.battery" = "Battery";
+"naga.dpiStages" = "DPI stages";
+"naga.profile" = "On-board profile";
+"naga.polling" = "Polling rate";
+"naga.plate.two" = "2-button plate";
+"naga.plate.six" = "6-button plate";
+"naga.plate.twelve" = "12-button plate";
+"naga.resetAll" = "Restore this plate to factory defaults";
+"naga.action.disabled" = "Disabled";
+"naga.action.default" = "Factory default";
+"naga.action.profile" = "Profile %d";
+"naga.action.media" = "Media key %@";
+"naga.mouse.left" = "Left click";
+"naga.mouse.right" = "Right click";
+"naga.mouse.middle" = "Middle click";
+"naga.mouse.back" = "Mouse Back";
+"naga.mouse.forward" = "Mouse Forward";
+"naga.mouse.scrollUp" = "Scroll up";
+"naga.mouse.scrollDown" = "Scroll down";
+"naga.status.saved" = "Mapping saved to the mouse's on-board memory.";
+"naga.status.reset" = "This plate's buttons are back to factory defaults.";
+"naga.status.profile" = "Switched to on-board profile %d.";
+"naga.status.polling" = "Polling rate set to %d Hz.";
+"naga.test.title" = "Key test";
+"naga.test.hint" = "Press a side button while this window is focused to see what the mouse sends.";
+"naga.error.notFound" = "Razer Naga not found (check the USB cable or 2.4G dongle).";
+"naga.error.unsupported" = "Found a Razer device (PID %@) that isn't supported.";
+"naga.error.openFailed" = "Couldn't open the mouse's control interface (%@). Allow XTools in System Settings › Privacy & Security › Input Monitoring.";
+"naga.error.ioFailed" = "Reading or writing the mouse failed (%@).";
+"naga.error.offline" = "The mouse didn't respond (it may be asleep or on Bluetooth).";
+"naga.error.rejected" = "The mouse rejected the command.";
+"naga.error.timedOut" = "Timed out waiting for the mouse.";
+"naga.error.unmappableKey" = "That key can't be stored on the mouse — try another.";
 
 /* ───────────── Now Playing ───────────── */
 "tool.nowplaying.title" = "Now Playing";
@@ -899,3 +933,12 @@
 "sysdoc.menu.copyPath" = "Copy Executable Path";
 "sysdoc.menu.copyCommand" = "Copy Command Line";
 "sysdoc.menu.revealInFinder" = "Reveal in Finder";
+
+/* Settings › Tools */
+"tools.settings.title" = "Tools";
+"tools.settings.subtitle" = "Only tools switched on appear in the sidebar and run. A tool switched off doesn't run at all: no sidebar row, no background work, and no Dashboard card.";
+"tools.group.selection" = "Selection";
+"tools.group.liveActivity" = "Live activity";
+"tools.group.system" = "System";
+"tools.group.background" = "Background";
+"tools.group.devices" = "Devices";

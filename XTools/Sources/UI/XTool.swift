@@ -6,7 +6,8 @@ import SwiftUI
 /// tool's internals.
 ///
 /// Add a new tool by: creating `Sources/Tools/<Name>/`, implementing this
-/// protocol on a `<Name>Tool` class, and adding one line to `ToolRegistry`.
+/// protocol on a `<Name>Tool` class (with a `static let info`), and adding one
+/// entry to `ToolRegistry`. The user then adds it in Settings › Tools.
 ///
 /// Main-thread only by convention (like the rest of the SwiftUI/AppKit layer);
 /// not actor-isolated so it composes with AppKit controllers on macOS 13.
@@ -31,29 +32,39 @@ enum ToolGroup: CaseIterable {
     case devices
 }
 
-protocol XToolModule: AnyObject {
-    /// Stable, language-independent id — used for routing, accessibility ids, and
-    /// analytics. Never localize this.
-    var id: String { get }
-
-    /// Which sidebar block this tool belongs to. Default: `.system`.
-    var group: ToolGroup { get }
-
-    /// Localized sidebar label and navigation title.
-    var title: String { get }
-
+/// Everything the shell needs to list a tool WITHOUT creating it: the settings
+/// page shows every tool (added or not), but a tool that isn't added must never
+/// be instantiated — its store, timers and system hooks don't exist at all.
+struct ToolInfo {
+    /// Stable, language-independent id — used for routing, persistence of the
+    /// added-tools list, accessibility ids, and analytics. Never localize this.
+    let id: String
+    /// Key of the localized sidebar label (read through `L(_:)` at display time,
+    /// so an in-app language change takes effect).
+    let titleKey: String
     /// SF Symbol shown in the sidebar tile.
-    var symbol: String { get }
-
+    let symbol: String
     /// Accent color of the sidebar tile.
-    var color: Color { get }
+    let color: Color
+    /// Which sidebar block the tool belongs to.
+    var group: ToolGroup = .system
 
-    /// Called once at app launch — start any app-lifetime background work (e.g.
-    /// the Launch Manager's Guardian reaper) so it runs even with the window
-    /// closed. Default: no-op.
+    var title: String { L(titleKey) }
+}
+
+protocol XToolModule: AnyObject {
+    /// Static description of the tool, readable without an instance.
+    static var info: ToolInfo { get }
+
+    /// Called once right after the tool is created — at launch for tools that are
+    /// added, or when the user adds the tool in Settings. Start any app-lifetime
+    /// background work here (e.g. the Launch Manager's Guardian reaper) so it runs
+    /// even with the window closed. Default: no-op.
     func activate()
 
-    /// Called at app termination — stop background work cleanly. Default: no-op.
+    /// Called at app termination, AND when the user removes the tool in Settings
+    /// (the instance is released right after). Must stop every timer, observer
+    /// and system callback the tool started — nothing may outlive it. Default: no-op.
     func shutdown()
 
     /// The tool's root SwiftUI page. Built lazily when first shown; the tool
@@ -68,10 +79,15 @@ protocol XToolModule: AnyObject {
 }
 
 extension XToolModule {
+    var id: String { Self.info.id }
+    var title: String { Self.info.title }
+    var symbol: String { Self.info.symbol }
+    var color: Color { Self.info.color }
+    var group: ToolGroup { Self.info.group }
+
     func activate() {}
     func shutdown() {}
     var preferredExtraWidth: CGFloat { 0 }
-    var group: ToolGroup { .system }
 }
 
 /// What the sidebar can select: the dashboard, a tool (by id), or one of the

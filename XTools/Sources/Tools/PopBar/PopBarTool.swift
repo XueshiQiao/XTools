@@ -12,11 +12,7 @@ import AppKit
 /// are the user's data and cost nothing to keep).
 final class PopBarTool: XToolModule {
 
-    let id = "popbar"
-    var title: String { L("tool.popbar.title") }
-    let symbol = "text.bubble.fill"
-    let color = Color.indigo
-    let group = ToolGroup.selection
+    static let info = ToolInfo(id: "popbar", titleKey: "tool.popbar.title", symbol: "text.bubble.fill", color: .indigo, group: .selection)
 
     func makeRootView() -> AnyView { AnyView(PopBarMovedView()) }
 }

@@ -7,10 +7,7 @@ import SwiftUI
 /// Strictly read-only by design: never terminates, signals, or restarts any process.
 final class SystemDoctorTool: XToolModule {
 
-    let id = "system-doctor"
-    var title: String { L("tool.sysdoc.title") }
-    let symbol = "stethoscope"
-    let color = Color.mint
+    static let info = ToolInfo(id: "system-doctor", titleKey: "tool.sysdoc.title", symbol: "stethoscope", color: .mint)
 
     private let store = SystemDoctorStore()
 

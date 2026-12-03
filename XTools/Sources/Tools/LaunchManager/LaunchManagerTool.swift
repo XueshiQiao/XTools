@@ -8,11 +8,7 @@ import SwiftUI
 /// app-lifetime `GuardianReaper` (started in `activate()`) and the UI store.
 final class LaunchManagerTool: XToolModule {
 
-    let id = "launch-manager"
-    var title: String { L("tool.launch.title") }
-    let symbol = "bolt.horizontal.circle.fill"
-    let color = Color.blue
-    let group = ToolGroup.background
+    static let info = ToolInfo(id: "launch-manager", titleKey: "tool.launch.title", symbol: "bolt.horizontal.circle.fill", color: .blue, group: .background)
 
     private let reaper = GuardianReaper()
     private lazy var store = LaunchManagerStore(reaper: reaper)

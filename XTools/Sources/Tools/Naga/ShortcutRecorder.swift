@@ -1,26 +1,21 @@
 import SwiftUI
 
-/// Click-to-record shortcut field. The actual key capture happens in the
-/// KeySwallower event tap (so it catches even already-registered global hotkeys) —
-/// this view only shows state and toggles recording. Click again or press Esc to
-/// cancel; press ⌫ while recording to clear.
+/// Click-to-record field for one side button. Shows what the mouse currently has
+/// stored for the button; click it and press a combo to write a new one. The key
+/// capture itself happens in `ShortcutCaptureTap`, which exists only while
+/// recording. Click again or press Esc to cancel.
 struct ShortcutRecorder: View {
-    let shortcut: Shortcut?
+    let current: String
     let isRecording: Bool
     let onToggle: () -> Void
 
-    private var label: String {
-        if isRecording { return L("naga.recorder.recording") }
-        return shortcut?.display ?? L("naga.recorder.empty")
-    }
-
     var body: some View {
         Button(action: onToggle) {
-            Text(label)
+            Text(isRecording ? L("naga.recorder.recording") : current)
                 .font(.system(size: 12, weight: .medium))
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, minHeight: 22)
-                .foregroundStyle(foreground)
+                .foregroundStyle(isRecording ? Color.accentColor : .primary)
                 .background(
                     RoundedRectangle(cornerRadius: 6)
                         .fill(isRecording ? Color.accentColor.opacity(0.12)
@@ -34,10 +29,6 @@ struct ShortcutRecorder: View {
                 .contentShape(RoundedRectangle(cornerRadius: 6))
         }
         .buttonStyle(.plain)
-    }
-
-    private var foreground: Color {
-        if isRecording { return .accentColor }
-        return shortcut == nil ? .secondary : .primary
+        .help(L("naga.recorder.help"))
     }
 }

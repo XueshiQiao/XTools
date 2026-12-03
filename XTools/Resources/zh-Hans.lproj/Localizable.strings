@@ -55,15 +55,49 @@
 
 /* ───────────── Naga 侧键 ───────────── */
 "tool.naga.title" = "Naga 侧键";
-"naga.listening" = "监听中";
-"naga.notlistening" = "未监听";
-"naga.press.hint" = "按一下侧键试试…";
-"naga.recent" = "最近按键";
 "naga.clear" = "清空";
-"naga.mappings" = "按键映射";
-"naga.recorder.recording" = "按下快捷键…";
-"naga.recorder.empty" = "未设置";
-"naga.recorder.clear" = "清除快捷键";
+"naga.mappings" = "侧键映射";
+"naga.mappings.hint" = "映射直接写进鼠标的板载内存，由鼠标自己发出按键；XTools 不拦截任何按键，退出 XTools 或换到别的电脑也照样生效。";
+"naga.recorder.recording" = "按下快捷键…（Esc 取消）";
+"naga.recorder.help" = "点一下，然后按下要写进这个侧键的快捷键";
+"naga.searching" = "正在查找鼠标…";
+"naga.refresh" = "重新读取鼠标";
+"naga.hint.supported" = "目前支持 Razer Naga V3 Pro（USB 有线或 2.4G 接收器），蓝牙模式下读写不了板载内存。";
+"naga.link.wired" = "USB 有线";
+"naga.link.wireless" = "2.4G 接收器";
+"naga.battery" = "电量";
+"naga.dpiStages" = "DPI 档位";
+"naga.profile" = "板载配置";
+"naga.polling" = "回报率";
+"naga.plate.two" = "2 键侧板";
+"naga.plate.six" = "6 键侧板";
+"naga.plate.twelve" = "12 键侧板";
+"naga.resetAll" = "当前侧板全部恢复出厂设置";
+"naga.action.disabled" = "禁用";
+"naga.action.default" = "恢复出厂设置";
+"naga.action.profile" = "切换配置 %d";
+"naga.action.media" = "媒体键 %@";
+"naga.mouse.left" = "鼠标左键";
+"naga.mouse.right" = "鼠标右键";
+"naga.mouse.middle" = "鼠标中键";
+"naga.mouse.back" = "鼠标后退键";
+"naga.mouse.forward" = "鼠标前进键";
+"naga.mouse.scrollUp" = "滚轮向上";
+"naga.mouse.scrollDown" = "滚轮向下";
+"naga.status.saved" = "侧键映射已写入鼠标板载内存。";
+"naga.status.reset" = "当前侧板的按键已恢复出厂设置。";
+"naga.status.profile" = "已切换到板载配置 %d。";
+"naga.status.polling" = "回报率已设为 %d Hz。";
+"naga.test.title" = "按键测试";
+"naga.test.hint" = "在这个窗口里按一下侧键，这里会显示鼠标实际发出的按键。";
+"naga.error.notFound" = "没有找到 Razer Naga（请检查 USB 线或 2.4G 接收器）。";
+"naga.error.unsupported" = "找到了 Razer 设备（PID %@），但不在支持列表里。";
+"naga.error.openFailed" = "打不开鼠标的控制接口（%@）。请在「系统设置 › 隐私与安全性 › 输入监控」里允许 XTools。";
+"naga.error.ioFailed" = "读写鼠标失败（%@）。";
+"naga.error.offline" = "鼠标没有回应（可能休眠了，或者切到了蓝牙模式）。";
+"naga.error.rejected" = "鼠标拒绝了这条指令。";
+"naga.error.timedOut" = "等鼠标回应超时。";
+"naga.error.unmappableKey" = "这个键没法写进鼠标，换一个键试试。";
 
 /* ───────────── 正在播放 ───────────── */
 "tool.nowplaying.title" = "正在播放";
@@ -899,3 +933,12 @@
 "sysdoc.menu.copyPath" = "复制可执行文件路径";
 "sysdoc.menu.copyCommand" = "复制完整启动命令行";
 "sysdoc.menu.revealInFinder" = "在 Finder 中显示";
+
+/* Settings › Tools */
+"tools.settings.title" = "功能";
+"tools.settings.subtitle" = "打开的功能才会出现在侧边栏并开始工作；关掉的功能完全不运行：不显示、不在后台做任何事，仪表盘上对应的卡片也不显示。";
+"tools.group.selection" = "划词";
+"tools.group.liveActivity" = "实时状态";
+"tools.group.system" = "系统";
+"tools.group.background" = "后台";
+"tools.group.devices" = "设备";

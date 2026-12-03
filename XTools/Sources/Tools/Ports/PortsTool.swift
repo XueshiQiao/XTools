@@ -8,10 +8,7 @@ import SwiftUI
 /// actions, so no app-lifetime background work (no `activate()`).
 final class PortsTool: XToolModule {
 
-    let id = "ports"
-    var title: String { L("tool.ports.title") }
-    let symbol = "network"
-    let color = Color.blue
+    static let info = ToolInfo(id: "ports", titleKey: "tool.ports.title", symbol: "network", color: .blue)
 
     private lazy var store = PortsStore()
 

@@ -3,11 +3,7 @@ import SwiftUI
 /// The CCUsage tool module: tracks daily and cumulative AI coding agent token usage
 /// and cost (`ccusage daily --json --by-agent`).
 final class CCUsageTool: XToolModule {
-    let id = "ccusage"
-    let group: ToolGroup = .liveActivity
-    var title: String { L("tool.ccusage.title") }
-    let symbol = "chart.bar.xaxis"
-    let color: Color = .orange
+    static let info = ToolInfo(id: "ccusage", titleKey: "tool.ccusage.title", symbol: "chart.bar.xaxis", color: .orange, group: .liveActivity)
 
     let store = CCUsageStore()
 

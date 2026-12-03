@@ -12,11 +12,7 @@ import SwiftUI
 /// corrected even with the XTools window closed.
 final class ROGKeyboardTool: XToolModule {
 
-    let id = "rog-keyboard"
-    var title: String { L("tool.rogkeyboard.title") }
-    let symbol = "keyboard"
-    let color = Color.indigo
-    let group = ToolGroup.devices
+    static let info = ToolInfo(id: "rog-keyboard", titleKey: "tool.rogkeyboard.title", symbol: "keyboard", color: .indigo, group: .devices)
 
     let store = ROGKeyboardStore()
 

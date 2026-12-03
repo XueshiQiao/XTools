@@ -16,10 +16,7 @@ import SwiftUI
 /// Renaming the title must never touch the id.
 final class ProcessesTool: XToolModule {
 
-    let id = "processes"
-    var title: String { L("tool.processes.title") }
-    let symbol = "cpu"
-    let color = Color.purple
+    static let info = ToolInfo(id: "processes", titleKey: "tool.processes.title", symbol: "cpu", color: .purple)
 
     /// This page has a detail column its siblings don't, so the shell widens the
     /// window by this much while it's selected and restores the width on exit.

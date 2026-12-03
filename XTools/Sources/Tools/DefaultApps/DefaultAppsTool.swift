@@ -8,10 +8,7 @@ import SwiftUI
 /// changes, so no app-lifetime background work (no `activate()`).
 final class DefaultAppsTool: XToolModule {
 
-    let id = "default-apps"
-    var title: String { L("tool.defaultapps.title") }
-    let symbol = "app.badge"
-    let color = Color.indigo
+    static let info = ToolInfo(id: "default-apps", titleKey: "tool.defaultapps.title", symbol: "app.badge", color: .indigo)
 
     private lazy var store = DefaultAppsStore()
 

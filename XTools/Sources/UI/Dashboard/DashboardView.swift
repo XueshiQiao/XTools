@@ -14,12 +14,13 @@ struct DashboardView: View {
     var body: some View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 14) {
-                CCUsageCard(report: store.data.ccUsage)
-                MemoryCard(data: store.data)
-                if store.data.battery.isPresent { BatteryCard(battery: store.data.battery) }
-                WakeCard(count: store.data.wakeDisplayCount, holders: store.data.wakeDisplayList)
-                NowPlayingCard(sources: store.data.audioSources)
-                PortsCard(listening: store.data.portsListening, connections: store.data.portsConnections)
+                // A card belongs to a tool; a tool that isn't added has no card.
+                if added("ccusage") { CCUsageCard(report: store.data.ccUsage) }
+                if added("memory") { MemoryCard(data: store.data) }
+                if added("power-insights"), store.data.battery.isPresent { BatteryCard(battery: store.data.battery) }
+                if added("wake-locks") { WakeCard(count: store.data.wakeDisplayCount, holders: store.data.wakeDisplayList) }
+                if added("now-playing") { NowPlayingCard(sources: store.data.audioSources) }
+                if added("ports") { PortsCard(listening: store.data.portsListening, connections: store.data.portsConnections) }
                 DiskCard(free: store.data.diskFree, total: store.data.diskTotal)
                 PlaceholderCard()
             }
@@ -28,14 +29,22 @@ struct DashboardView: View {
         .navigationTitle(L("dashboard.title"))
         .toolbar {
             ToolbarItem {
-                Button { store.refresh() } label: {
+                Button { refresh() } label: {
                     Label(L("launch.refresh"), systemImage: "arrow.clockwise")
                 }
                 .disabled(store.isLoading)
             }
         }
-        .onAppear { store.refresh() }
-        .onReceive(autoRefresh) { _ in store.refresh() }
+        .onAppear { refresh() }
+        .onReceive(autoRefresh) { _ in refresh() }
+        .onChange(of: appState.tools.map(\.id)) { _ in refresh() }
+    }
+
+    private func added(_ id: String) -> Bool { appState.isAdded(id) }
+
+    /// Only scan what an added tool's card will show.
+    private func refresh() {
+        store.refresh(added: Set(appState.tools.map(\.id)))
     }
 }
 

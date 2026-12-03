@@ -8,10 +8,7 @@ import SwiftUI
 /// no app-lifetime background work (no `activate()`).
 final class PowerInsightsTool: XToolModule {
 
-    let id = "power-insights"
-    var title: String { L("tool.power.title") }
-    let symbol = "bolt.batteryblock.fill"
-    let color = Color.green
+    static let info = ToolInfo(id: "power-insights", titleKey: "tool.power.title", symbol: "bolt.batteryblock.fill", color: .green)
 
     private lazy var store = PowerInsightsStore()
 

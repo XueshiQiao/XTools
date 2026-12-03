@@ -51,7 +51,9 @@ final class DashboardStore: ObservableObject {
     private let work = DispatchQueue(label: "me.xueshi.xtools.dashboard.scan", qos: .userInitiated)
     private var scanning = false      // coalesce overlapping refreshes
 
-    func refresh() {
+    /// `added`: ids of the tools the user has added. Data for a tool that isn't
+    /// added is not read at all (its card isn't shown either).
+    func refresh(added: Set<String>) {
         // XTools is a menu-bar app: closing the window only hides it, so this
         // view and its 8s timer stay alive. Skip the (lsof-spawning) scan whenever
         // no window is visible, so we don't drain CPU/battery in the background.
@@ -61,23 +63,27 @@ final class DashboardStore: ObservableObject {
         isLoading = true
         work.async { [weak self] in
             var d = DashboardData()
-            d.memory = MemoryReader.read()
-            d.battery = BatteryReader.read()
-            let wakeHolders = AssertionScanner.scan().filter { $0.preventsDisplaySleep }
-            d.wakeDisplayCount = wakeHolders.count
-            let now = Date()
-            d.wakeDisplayList = wakeHolders.prefix(3).map { h in
-                WakeGlance(pid: h.pid, processName: h.processName, executablePath: h.executablePath,
-                           heldFor: h.since.map { now.timeIntervalSince($0) })
+            if added.contains("memory") { d.memory = MemoryReader.read() }
+            if added.contains("power-insights") { d.battery = BatteryReader.read() }
+            if added.contains("wake-locks") {
+                let wakeHolders = AssertionScanner.scan().filter { $0.preventsDisplaySleep }
+                d.wakeDisplayCount = wakeHolders.count
+                let now = Date()
+                d.wakeDisplayList = wakeHolders.prefix(3).map { h in
+                    WakeGlance(pid: h.pid, processName: h.processName, executablePath: h.executablePath,
+                               heldFor: h.since.map { now.timeIntervalSince($0) })
+                }
             }
-            d.audioSources = NowPlayingScanner.scan()
-            let conns = PortScanner.scan()
-            d.portsListening = conns.filter { $0.isListening }.count
-            d.portsConnections = conns.count - d.portsListening
+            if added.contains("now-playing") { d.audioSources = NowPlayingScanner.scan() }
+            if added.contains("ports") {
+                let conns = PortScanner.scan()
+                d.portsListening = conns.filter { $0.isListening }.count
+                d.portsConnections = conns.count - d.portsListening
+            }
             let cap = Self.diskCapacity()
             d.diskFree = cap.free
             d.diskTotal = cap.total
-            d.ccUsage = CCUsageScanner.scanCached(maxAge: 25).report
+            if added.contains("ccusage") { d.ccUsage = CCUsageScanner.scanCached(maxAge: 25).report }
             DispatchQueue.main.async {
                 self?.data = d
                 self?.isLoading = false

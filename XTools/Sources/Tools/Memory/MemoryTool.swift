@@ -9,10 +9,7 @@ import SwiftUI
 /// scanner only, so no app-lifetime background work (no `activate()`).
 final class MemoryTool: XToolModule {
 
-    let id = "memory"
-    var title: String { L("tool.memory.title") }
-    let symbol = "memorychip"
-    let color = Color.pink
+    static let info = ToolInfo(id: "memory", titleKey: "tool.memory.title", symbol: "memorychip", color: .pink)
 
     private lazy var store = MemoryStore()
 

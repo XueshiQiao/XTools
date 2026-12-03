@@ -23,10 +23,16 @@ XTools/Sources/
 
 ### The tool abstraction (how to add a tool)
 1. Create `Sources/Tools/<Name>/`.
-2. Implement `XToolModule` on a `<Name>Tool` class (id, title, symbol, color, optional `activate()`/`shutdown()` for app-lifetime background work, and `makeRootView()`).
-3. Add one line to `ToolRegistry.makeAllTools()`.
+2. Implement `XToolModule` on a `<Name>Tool` class: a `static let info = ToolInfo(id:titleKey:symbol:color:group:)`, optional `activate()`/`shutdown()` for app-lifetime background work, and `makeRootView()`.
+3. Add one `ToolEntry` to `ToolRegistry.all`.
 
-The sidebar, routing, and lifecycle are all driven by the registry — the shell never hard-codes a tool. `AppState` owns the tool instances (created at launch, so background services start immediately) and the current `SidebarItem` selection. The built-in **General** and **About** pages sit below the tools.
+Tools are compiled-in "plugins" the user adds or removes in **General › Tools** (persisted by `ToolSelection`, key `tools.enabled.v1`):
+- A tool that is not added is **never instantiated** — no store, no timers, no system hooks, no sidebar row, no Dashboard card (the Dashboard gates each card *and its scan* on the owning tool id). That is why the sidebar/settings read the static `ToolInfo`, never an instance.
+- Adding at runtime: `AppState.setAdded` creates the tool and calls `activate()`. Removing: calls `shutdown()` and drops the instance. So `shutdown()` must stop **everything** the tool started (and anything holding an unretained pointer to the tool's objects must be torn down before they are released).
+- First run (key absent): every tool counts as added, to keep the old behavior. Once the user has chosen, a tool shipped later is **not** added until they switch it on.
+- Code outside a tool must look tools up with `appState.tool(for:)` and handle `nil` (e.g. the menu bar's ROG section).
+
+The sidebar, routing, and lifecycle are all driven by the registry — the shell never hard-codes a tool. `AppState` owns the added tool instances and the current `SidebarItem` selection. The built-in **General** and **About** pages sit below the tools.
 
 ### Launch Manager (first tool)
 Finds and cleans up "ghost" background processes left running after an app is quit (e.g. Baidu Netdisk's `netdisk_service`), manages LaunchAgents/Daemons, and runs user-defined **Guardian** rules.

@@ -8,11 +8,7 @@ import SwiftUI
 /// actions, so no app-lifetime background work (no `activate()`).
 final class NowPlayingTool: XToolModule {
 
-    let id = "now-playing"
-    var title: String { L("tool.nowplaying.title") }
-    let symbol = "waveform"
-    let color = Color.pink
-    let group = ToolGroup.liveActivity
+    static let info = ToolInfo(id: "now-playing", titleKey: "tool.nowplaying.title", symbol: "waveform", color: .pink, group: .liveActivity)
 
     private lazy var store = NowPlayingStore()
 
