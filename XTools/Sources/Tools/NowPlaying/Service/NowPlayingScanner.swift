@@ -98,11 +98,17 @@ enum NowPlayingScanner {
         var nameDevice: String?      // device parsed from the assertion name
         var createdForPid: pid_t?
         var resourceDevice: String?
-        var isAudioOut = false
+        var nameLooksAudio = false   // the assertion name alone says "audio"
+        var resourceSaysOut: Bool?   // nil until a "Resources:" line is seen
         var open = false
 
         func flush() {
             defer { open = false }
+            // The "Resources:" line decides: a microphone holds the very same kind of
+            // assertion, with the same "com.apple.audio.<device>…" name, but lists
+            // "audio-in" there — that is recording, not playing. Only when there is no
+            // Resources line at all do we fall back to the name.
+            let isAudioOut = resourceSaysOut ?? nameLooksAudio
             // Trust only coreaudiod's on-behalf attribution: require "Created for PID".
             guard open, isAudioOut, let pid = createdForPid else { return }
             blocks.append(AudioBlock(pid: pid,
@@ -125,18 +131,22 @@ enum NowPlayingScanner {
                 nameDevice = deviceFromName(name)
                 createdForPid = nil
                 resourceDevice = nil
-                // Audio-output assertions from coreaudiod look like
-                // "com.apple.audio.<device>.context.preventuseridlesleep";
-                // the "audio-out" resource line (below) is the strong confirmation.
-                isAudioOut = name.hasPrefix("com.apple.audio.") && name.contains("preventuseridle")
+                // Audio assertions from coreaudiod look like
+                // "com.apple.audio.<device>.context.preventuseridlesleep" — for
+                // playing AND recording alike; the Resources line (below) tells which.
+                nameLooksAudio = name.hasPrefix("com.apple.audio.") && name.contains("preventuseridle")
+                resourceSaysOut = nil
                 open = true
             } else if open {
                 if rawLine.contains("Created for PID:"),
                    let r = rawLine.range(of: "Created for PID:") {
                     createdForPid = firstInt(in: String(rawLine[r.upperBound...]))
                 }
+                if rawLine.contains("Resources:") {
+                    // "audio-in" only (a microphone) → not playing; "audio-out" → playing.
+                    resourceSaysOut = rawLine.contains("audio-out")
+                }
                 if let r = rawLine.range(of: "audio-out") {
-                    isAudioOut = true
                     let tail = rawLine[r.upperBound...].trimmingCharacters(in: .whitespaces)
                     if let tok = tail.split(whereSeparator: { $0 == " " || $0 == "\t" }).first.map(String.init),
                        !tok.isEmpty {
