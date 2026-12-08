@@ -10,9 +10,6 @@ struct MemoryView: View {
     @State private var countersExpanded = false
     @State private var rawExpanded = false
 
-    // @State so the publisher persists across SwiftUI's value-type view rebuilds
-    // (a plain stored property would reset the 5s interval on every redraw).
-    @State private var autoRefresh = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
 
     init(store: MemoryStore) {
         _store = ObservedObject(wrappedValue: store)
@@ -38,8 +35,7 @@ struct MemoryView: View {
                 .disabled(store.isScanning)
             }
         }
-        .onAppear { store.refresh() }
-        .onReceive(autoRefresh) { _ in store.refresh() }
+        .refreshWhileOnScreen(every: 5) { store.refresh() }
     }
 
     // MARK: - Headline

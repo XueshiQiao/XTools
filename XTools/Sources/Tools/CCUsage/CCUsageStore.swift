@@ -41,17 +41,9 @@ final class CCUsageStore: ObservableObject {
     /// Every install/update of the managed binary (first-run download, the manual button and the
     /// background auto-update) runs on this serial queue, so a download never holds up a scan on `work`.
     private let updateQueue = DispatchQueue(label: "me.xueshi.xtools.ccusage.update", qos: .utility)
-    /// Background auto-update, started by `CCUsageTool.activate()` for the whole app lifetime,
-    /// independent of whether the tab is visible.
-    private var autoUpdateTimer: AnyCancellable?
-    private var autoUpdatesEnabled = false
-    /// How often the store asks "is a check due yet?". The actual npm request happens at most
-    /// once per `CCUsageBinaryManager.autoUpdateInterval`; a failed check is retried on the next tick.
-    private static let autoUpdateTickSeconds: TimeInterval = 60 * 60
-    /// Delay before the first check after launch, so it doesn't compete with app start-up.
-    private static let autoUpdateLaunchDelay: TimeInterval = 20
-    /// Delay after the Mac wakes, so the network has time to come back.
-    private static let autoUpdateWakeDelay: TimeInterval = 15
+    // Auto-update has no schedule of its own: each time the page comes on screen (pipeline start),
+    // `autoUpdateIfDue` checks whether `CCUsageBinaryManager.autoUpdateInterval` has passed. Nothing
+    // runs while nobody looks at the tab (it used to be an hourly app-lifetime timer).
 
     // Visibility tracking so we don't spawn `ccusage` every 5s when the window is closed/hidden.
     private var viewVisible = false
@@ -86,7 +78,6 @@ final class CCUsageStore: ObservableObject {
         if let token = occlusionObserver { NotificationCenter.default.removeObserver(token) }
         workspaceObservers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
         timer?.cancel()
-        autoUpdateTimer?.cancel()
     }
 
     // MARK: - Derived convenience properties
@@ -166,12 +157,6 @@ final class CCUsageStore: ObservableObject {
         on(NSWorkspace.screensDidWakeNotification, { $0.screensAwake = true }, "screens woke")
         on(NSWorkspace.willSleepNotification, { $0.screensAwake = false }, "system sleeping")
         on(NSWorkspace.didWakeNotification, { $0.screensAwake = true }, "system woke")
-        // The hourly timer doesn't advance while asleep; after a long sleep, check again soon after waking.
-        workspaceObservers.append(nc.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
-            DispatchQueue.main.asyncAfter(deadline: .now() + CCUsageStore.autoUpdateWakeDelay) {
-                self?.autoUpdateIfDue()
-            }
-        })
     }
 
     private func reevaluatePipeline(_ reason: String) {
@@ -181,6 +166,7 @@ final class CCUsageStore: ObservableObject {
         if shouldRun {
             log.info("CCUsage pipeline start (\(reason))")
             ensureBinaryThenStart()
+            autoUpdateIfDue()
         } else {
             log.info("CCUsage pipeline stop (\(reason))")
             timer?.cancel()
@@ -299,30 +285,12 @@ final class CCUsageStore: ObservableObject {
 
     // MARK: - Automatic Update
 
-    /// Starts the background auto-update schedule. Called from `CCUsageTool.activate()` at launch.
-    func startAutoUpdates() {
-        guard !autoUpdatesEnabled else { return }
-        autoUpdatesEnabled = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.autoUpdateLaunchDelay) { [weak self] in
-            self?.autoUpdateIfDue()
-        }
-        autoUpdateTimer = Timer.publish(every: Self.autoUpdateTickSeconds, tolerance: 60, on: .main, in: .common)
-            .autoconnect()
-            .sink { [weak self] _ in self?.autoUpdateIfDue() }
-    }
-
-    /// Stops the background auto-update schedule. Called from `CCUsageTool.shutdown()`.
-    func stopAutoUpdates() {
-        autoUpdatesEnabled = false
-        autoUpdateTimer?.cancel()
-        autoUpdateTimer = nil
-    }
-
     /// Silently updates an already-installed `ccusage` when the last successful check is older
     /// than `CCUsageBinaryManager.autoUpdateInterval`. A missing binary is left to the first-run
-    /// download path (`downloadInitialBinary`), which runs when the tab is opened.
+    /// download path (`downloadInitialBinary`), which runs when the tab is opened. Only while the page
+    /// is on screen (called at pipeline start).
     private func autoUpdateIfDue() {
-        guard autoUpdatesEnabled else { return }
+        guard pipelineRunning else { return }
         guard !isAutoUpdating, !isCheckingUpdate, !isDownloadingBinary else { return }
         guard CCUsageBinaryManager.isInstalled else { return }
         guard CCUsageBinaryManager.isUpdateCheckDue(lastCheck: prefs.lastUpdateCheck, now: Date()) else { return }
@@ -356,7 +324,7 @@ final class CCUsageStore: ObservableObject {
                         self.rescheduleTimer()
                     }
                 case .failure(let error):
-                    // Don't record the check time, so the next hourly tick tries again.
+                    // Don't record the check time, so the next time the page is shown tries again.
                     self.log.error("ccusage auto-update failed: \(error.localizedDescription)")
                 }
             }

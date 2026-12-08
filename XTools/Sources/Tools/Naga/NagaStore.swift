@@ -99,6 +99,9 @@ final class NagaStore: ObservableObject {
     }
 
     private func startOnQueue() {
+        // Started again after a stop (the page came back on screen).
+        stopped = false
+        guard hotplug == nil else { pollOnQueue(); return }
         // Opening the mouse's interfaces needs Input Monitoring on macOS.
         if IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) != kIOHIDAccessTypeGranted {
             _ = IOHIDRequestAccess(kIOHIDRequestTypeListenEvent)

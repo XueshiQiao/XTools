@@ -15,6 +15,7 @@ final class DeviceTreeStore: ObservableObject {
     @Published var autoRefresh: Bool {
         didSet {
             UserDefaults.standard.set(autoRefresh, forKey: Self.autoRefreshKey)
+            guard pageVisible else { return }
             autoRefresh ? watcher.start() : watcher.stop()
         }
     }
@@ -25,21 +26,36 @@ final class DeviceTreeStore: ObservableObject {
     private let watcher = DeviceWatcher()
     private let queue = DispatchQueue(label: "me.xueshi.xtools.devicetree", qos: .userInitiated)
     private var scanGeneration = 0
+    /// Whether the Device Tree page is on screen (`DeviceTreeTool.pageVisibilityChanged`).
+    private var pageVisible = false
 
     init() {
         autoRefresh = UserDefaults.standard.object(forKey: Self.autoRefreshKey) as? Bool ?? true
-    }
-
-    func start() {
         watcher.onChange = { [weak self] in
             Self.log.info("hardware changed — rescanning")
             self?.scan()
         }
-        if autoRefresh { watcher.start() }
-        scan()
     }
 
-    func stop() { watcher.stop() }
+    /// Nothing runs while the page is off screen: no IOKit / display watching, no scans. A scan
+    /// touches every USB, audio and camera device and forks `system_profiler`; on 2026-12-08 the
+    /// watcher rescanned 11 times in 90 s for a phone flapping on USB, with the window closed, shortly
+    /// before an IOUSBHostFamily kernel panic.
+    ///
+    /// ```
+    /// 页面显示: 如果 开着「自动刷新」：开始监听 USB/PCI 设备和显示器的变化；然后扫描一次（隐藏期间硬件可能变了）
+    /// 页面不显示: 停止监听（正在进行的那次扫描做完就算了，不再有新的）
+    /// ```
+    func setPageVisible(_ visible: Bool) {
+        guard visible != pageVisible else { return }
+        pageVisible = visible
+        if visible {
+            if autoRefresh { watcher.start() }
+            scan()
+        } else {
+            watcher.stop()
+        }
+    }
 
     func scan() {
         guard !isScanning else { return }

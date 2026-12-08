@@ -23,7 +23,7 @@ XTools/Sources/
 
 ### The tool abstraction (how to add a tool)
 1. Create `Sources/Tools/<Name>/`.
-2. Implement `XToolModule` on a `<Name>Tool` class: a `static let info = ToolInfo(id:titleKey:symbol:color:group:)`, optional `activate()`/`shutdown()` for app-lifetime background work, and `makeRootView()`.
+2. Implement `XToolModule` on a `<Name>Tool` class: a `static let info = ToolInfo(id:titleKey:symbol:color:group:)`, optional `pageVisibilityChanged(_:)` for work that feeds the page (see below), optional `activate()`/`shutdown()` for app-lifetime background work (rare), and `makeRootView()`.
 3. Add one `ToolEntry` to `ToolRegistry.all`.
 
 Tools are compiled-in "plugins" the user adds or removes in **General › Tools** (persisted by `ToolSelection`, key `tools.enabled.v1`):
@@ -31,6 +31,19 @@ Tools are compiled-in "plugins" the user adds or removes in **General › Tools*
 - Adding at runtime: `AppState.setAdded` creates the tool and calls `activate()`. Removing: calls `shutdown()` and drops the instance. So `shutdown()` must stop **everything** the tool started (and anything holding an unretained pointer to the tool's objects must be torn down before they are released).
 - First run (key absent): every tool counts as added, to keep the old behavior. Once the user has chosen, a tool shipped later is **not** added until they switch it on.
 - Code outside a tool must look tools up with `appState.tool(for:)` and handle `nil` (e.g. the menu bar's ROG section).
+
+**A page that is not on screen does no work** (the user's rule, restated 2026-12-08). "On screen" = the
+tool is the selected sidebar item AND the window is really visible (not closed — closing only orders it
+out —, minimised, fully covered, display asleep, session inactive); `AppState.updateVisiblePage` computes
+it from `MainWindowController`'s occlusion/sleep tracking and calls the tool's `pageVisibilityChanged(_:)`.
+- Scans, polling, hardware/IOKit watching and update checks that only feed the page start on `true` and
+  stop on `false` — never in `activate()`. A page's periodic refresh uses `.refreshWhileOnScreen(every:)`,
+  never `Timer.publish(...).autoconnect()` + `.onReceive` (that kept firing with the window closed).
+- `activate()` is only for work whose job is not the page: ROG Keyboard (keeps the keyboard's profile in
+  step), the Tmux hotkey palette, Guardian rules (opt-in; idle with no rules).
+- Why it matters: on 2026-12-08 the Device Tree, running with its window closed, rescanned every USB /
+  audio / camera device 11 times in 90 s for a phone flapping on USB, shortly before an IOUSBHostFamily
+  kernel panic.
 
 The sidebar, routing, and lifecycle are all driven by the registry — the shell never hard-codes a tool. `AppState` owns the added tool instances and the current `SidebarItem` selection. The built-in **General** and **About** pages sit below the tools.
 

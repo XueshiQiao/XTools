@@ -8,7 +8,6 @@ struct WakeLocksView: View {
     @ObservedObject private var store: WakeLocksStore
     @State private var pendingRelease: AssertionHolder?
 
-    private let autoRefresh = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
 
     init(store: WakeLocksStore) {
         _store = ObservedObject(wrappedValue: store)
@@ -52,8 +51,7 @@ struct WakeLocksView: View {
                 .disabled(store.isScanning)
             }
         }
-        .onAppear { store.refresh() }
-        .onReceive(autoRefresh) { _ in store.refresh() }
+        .refreshWhileOnScreen(every: 5) { store.refresh() }
         .confirmationDialog(
             L("wake.end.confirm.title"),
             isPresented: Binding(get: { pendingRelease != nil }, set: { if !$0 { pendingRelease = nil } }),

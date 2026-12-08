@@ -29,6 +29,44 @@ final class MainWindowController: NSObject, NSWindowDelegate {
         window.center()
         super.init()
         window.delegate = self
+        observeOnScreen()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
+    }
+
+    // MARK: On screen
+    //
+    // 窗口在屏幕上 = 窗口的遮挡状态里有 visible（关掉窗口、最小化、被别的窗口完全挡住、切到别的桌面时都没有）
+    //              并且 显示器没睡 并且 当前登录会话是活跃的（快速切换用户后没人在看）
+    // 遮挡状态在只是显示器变黑时不一定会变，所以显示器睡眠单独看。
+
+    private var screensAwake = true
+    private var sessionActive = true
+
+    private func observeOnScreen() {
+        NotificationCenter.default.addObserver(self, selector: #selector(onScreenInputsChanged(_:)),
+                                               name: NSWindow.didChangeOcclusionStateNotification, object: window)
+        let ws = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.screensDidSleepNotification, NSWorkspace.screensDidWakeNotification,
+                     NSWorkspace.willSleepNotification, NSWorkspace.didWakeNotification,
+                     NSWorkspace.sessionDidResignActiveNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
+            ws.addObserver(self, selector: #selector(onScreenInputsChanged(_:)), name: name, object: nil)
+        }
+    }
+
+    @objc private func onScreenInputsChanged(_ note: Notification) {
+        switch note.name {
+        case NSWorkspace.screensDidSleepNotification, NSWorkspace.willSleepNotification: screensAwake = false
+        case NSWorkspace.screensDidWakeNotification, NSWorkspace.didWakeNotification: screensAwake = true
+        case NSWorkspace.sessionDidResignActiveNotification: sessionActive = false
+        case NSWorkspace.sessionDidBecomeActiveNotification: sessionActive = true
+        default: break
+        }
+        let onScreen = window.occlusionState.contains(.visible) && screensAwake && sessionActive
+        appState.setMainWindowOnScreen(onScreen)
     }
 
     func show() {

@@ -26,7 +26,37 @@ final class AppState: ObservableObject {
         didSet {
             guard oldValue != selection else { return }
             if case .tool(let id) = selection { Analytics.trackToolOpened(id) }
+            updateVisiblePage()
         }
+    }
+
+    /// Whether the XTools window is really on screen: ordered in, not minimised, not fully covered,
+    /// display awake, login session active. Set by `MainWindowController`. Pages' auto-refresh
+    /// (`refreshWhileOnScreen`) and tools' `pageVisibilityChanged` follow it.
+    @Published private(set) var mainWindowOnScreen = false
+
+    /// The tool whose page is on screen right now, if any (last value told to the tools).
+    private var visibleToolID: String?
+
+    func setMainWindowOnScreen(_ onScreen: Bool) {
+        guard onScreen != mainWindowOnScreen else { return }
+        mainWindowOnScreen = onScreen
+        updateVisiblePage()
+    }
+
+    /// ```
+    /// 正在显示的工具 = 如果 窗口在屏幕上 并且 侧边栏选中的是某个工具：那个工具；否则：没有
+    /// 如果 跟上次不一样：先告诉上次那个工具「页面不显示了」，再告诉新的工具「页面显示了」
+    /// ```
+    private func updateVisiblePage() {
+        var now: String?
+        if mainWindowOnScreen, case .tool(let id) = selection, isAdded(id) { now = id }
+        guard now != visibleToolID else { return }
+        let old = visibleToolID
+        visibleToolID = now
+        FileLog("AppState").debug("page on screen: \(old ?? "none") → \(now ?? "none")")
+        if let old { tool(for: old)?.pageVisibilityChanged(false) }
+        if let now { tool(for: now)?.pageVisibilityChanged(true) }
     }
 
     /// Bumped on an in-app language change so the SwiftUI tree re-reads every

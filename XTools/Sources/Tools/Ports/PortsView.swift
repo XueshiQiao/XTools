@@ -8,7 +8,6 @@ struct PortsView: View {
     @ObservedObject private var store: PortsStore
     @State private var pendingKill: Connection?
 
-    private let autoRefresh = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
 
     init(store: PortsStore) {
         _store = ObservedObject(wrappedValue: store)
@@ -37,8 +36,7 @@ struct PortsView: View {
                 .disabled(store.isScanning)
             }
         }
-        .onAppear { store.refresh() }
-        .onReceive(autoRefresh) { _ in store.refresh() }
+        .refreshWhileOnScreen(every: 5) { store.refresh() }
         .confirmationDialog(
             L("ports.kill.confirm.title"),
             isPresented: Binding(get: { pendingKill != nil }, set: { if !$0 { pendingKill = nil } }),

@@ -9,8 +9,6 @@ struct NowPlayingView: View {
     @ObservedObject private var store: NowPlayingStore
     @State private var pendingQuit: AudioSource?
 
-    // Faster than Wake Locks' 5s — "now playing" should feel live.
-    private let autoRefresh = Timer.publish(every: 3, on: .main, in: .common).autoconnect()
 
     init(store: NowPlayingStore) {
         _store = ObservedObject(wrappedValue: store)
@@ -42,8 +40,8 @@ struct NowPlayingView: View {
                 .disabled(store.isScanning)
             }
         }
-        .onAppear { store.refresh() }
-        .onReceive(autoRefresh) { _ in store.refresh() }
+        // Faster than Wake Locks' 5s — "now playing" should feel live.
+        .refreshWhileOnScreen(every: 3) { store.refresh() }
         .confirmationDialog(
             L("nowplaying.quit.confirm.title"),
             isPresented: Binding(get: { pendingQuit != nil }, set: { if !$0 { pendingQuit = nil } }),

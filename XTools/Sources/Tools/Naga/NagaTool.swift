@@ -13,7 +13,9 @@ final class NagaTool: XToolModule {
 
     let store = NagaStore()
 
-    func activate() { store.start() }
+    // The mapping lives in the mouse, so nothing needs to run for it to work: hotplug watching and
+    // the battery poll only feed the page, and run only while the page is on screen.
+    func pageVisibilityChanged(_ visible: Bool) { visible ? store.start() : store.stop() }
     func shutdown() { store.stop() }
 
     func makeRootView() -> AnyView { AnyView(NagaView(store: store)) }

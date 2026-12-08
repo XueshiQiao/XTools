@@ -12,8 +12,9 @@ final class DeviceTreeTool: XToolModule {
 
     let store = DeviceTreeStore()
 
-    func activate() { store.start() }
-    func shutdown() { store.stop() }
+    // No app-lifetime work: the store watches and scans only while the page is on screen.
+    func pageVisibilityChanged(_ visible: Bool) { store.setPageVisible(visible) }
+    func shutdown() { store.setPageVisible(false) }
 
     func makeRootView() -> AnyView { AnyView(DeviceTreeView(store: store)) }
 }

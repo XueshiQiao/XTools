@@ -55,7 +55,6 @@ struct DeviceTreeView: View {
                 .disabled(store.isScanning)
             }
         }
-        .onAppear { if store.roots.isEmpty { store.scan() } }
     }
 
     // MARK: - Sections

@@ -67,6 +67,17 @@ protocol XToolModule: AnyObject {
     /// and system callback the tool started — nothing may outlive it. Default: no-op.
     func shutdown()
 
+    /// The tool's page went on screen (`true`) or off it (`false`). "On screen" = this tool is the
+    /// selected sidebar item AND the XTools window is actually visible (not closed, minimised, fully
+    /// covered, on a sleeping display or in an inactive login session) — see `AppState.updateVisiblePage`.
+    ///
+    /// The rule for every tool: work that only feeds the page (scans, polling, hardware watching)
+    /// starts on `true` and stops on `false`. Only a tool whose job is NOT the page (ROG Keyboard
+    /// keeping the profile in step, the Tmux hotkey, Guardian rules) keeps work running in `activate()`.
+    /// Closing the window only orders it out, so a page's own `onDisappear` does not fire then —
+    /// rely on this instead. Default: no-op.
+    func pageVisibilityChanged(_ visible: Bool)
+
     /// The tool's root SwiftUI page. Built lazily when first shown; the tool
     /// owns its (stable) store, so rebuilding the view is cheap.
     func makeRootView() -> AnyView
@@ -87,6 +98,7 @@ extension XToolModule {
 
     func activate() {}
     func shutdown() {}
+    func pageVisibilityChanged(_ visible: Bool) {}
     var preferredExtraWidth: CGFloat { 0 }
 }
 

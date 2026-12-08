@@ -8,7 +8,6 @@ struct DashboardView: View {
     @EnvironmentObject var appState: AppState
     @StateObject private var store = DashboardStore()
 
-    private let autoRefresh = Timer.publish(every: 8, on: .main, in: .common).autoconnect()
     private let columns = [GridItem(.adaptive(minimum: 250), spacing: 14)]
 
     var body: some View {
@@ -35,8 +34,7 @@ struct DashboardView: View {
                 .disabled(store.isLoading)
             }
         }
-        .onAppear { refresh() }
-        .onReceive(autoRefresh) { _ in refresh() }
+        .refreshWhileOnScreen(every: 8) { refresh() }
         .onChange(of: appState.tools.map(\.id)) { _ in refresh() }
     }
 
